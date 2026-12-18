@@ -36,7 +36,10 @@ function highlightCode(code: string, lang: string): string {
 
 function parseInline(text: string): string {
   return text
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "<img src='$2' alt='$1' class='md-img' />")
+    .replace(
+      /!\[([^\]]*)\]\(([^)]+)\)/g,
+      "<img src='$2' alt='$1' class='md-img' />",
+    )
     .replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
@@ -48,6 +51,7 @@ function parseInline(text: string): string {
     );
 }
 
+/** 코드 블록을 먼저 분리해 내부의 목록·강조 기호가 본문으로 해석되지 않도록 한다. */
 function markdownToHtml(md: string): string {
   const codeBlocks: string[] = [];
   const withPlaceholders = md.replace(

@@ -1,9 +1,13 @@
+import { TECH_CATALOG, techIconUrl } from "#/data/techCatalog";
+const localIcons = new Map(
+  TECH_CATALOG.map((tech) => [tech.name, techIconUrl(tech)]),
+);
 import { useState } from "react";
 
 type Props = {
   src: string;
   name: string;
-  color: string;
+  color?: string;
   className?: string;
 };
 
@@ -19,16 +23,23 @@ function getAbbreviation(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function TechIcon({ src, name, color, className = "h-8 w-8" }: Props) {
-  const [failed, setFailed] = useState(false);
+export function TechIcon({
+  src,
+  name,
+  color = "41539b",
+  className = "h-8 w-8",
+}: Props) {
+  // 이전 프로젝트도 저장된 CDN 주소보다 로컬 파일을 우선한다. 미등록 기술만 원래 URL을 사용한다.
+  const icon = localIcons.get(name) ?? src;
+  const [failed, setFailed] = useState<string>();
 
-  if (!failed) {
+  if (icon && failed !== icon) {
     return (
       <img
-        src={src}
+        src={icon}
         alt={name}
-        className={`${className} shrink-0`}
-        onError={() => setFailed(true)}
+        className={`${className} shrink-0 object-contain`}
+        onError={() => setFailed(icon)}
       />
     );
   }
@@ -39,7 +50,8 @@ export function TechIcon({ src, name, color, className = "h-8 w-8" }: Props) {
     <svg
       viewBox="0 0 24 24"
       className={`${className} shrink-0`}
-      aria-hidden="true"
+      role="img"
+      aria-label={name}
     >
       <rect
         x="1"

@@ -2,6 +2,7 @@ import type { Portfolio } from "#/data/portfolios";
 import {
   isApiEnabled,
   fetchPortfolios as apiFetch,
+  fetchPortfolio,
   createPortfolio as apiCreate,
   patchPortfolio as apiPatch,
   removePortfolio as apiRemove,
@@ -9,6 +10,7 @@ import {
 
 /* ── Query Keys ─────────────────────────────────────────── */
 
+// 관리자와 방문자가 같은 목록 키를 사용한다. 정렬 시 상세 데이터까지 덮어쓰지 않는다.
 export const portfolioKeys = {
   all: ["portfolios"] as const,
   detail: (id: string) => ["portfolios", id] as const,
@@ -38,10 +40,12 @@ export async function fetchAllPortfolios(): Promise<Portfolio[]> {
   return getLocalPortfolios();
 }
 
+/** API 모드에서는 상세 한 건만 가져오고 로컬 모드에서만 배열을 검색한다. */
 export async function fetchPortfolioById(
   id: string,
 ): Promise<Portfolio | undefined> {
-  const list = await fetchAllPortfolios();
+  if (isApiEnabled()) return fetchPortfolio(id);
+  const list = getLocalPortfolios();
   return list.find((p) => p.id === id);
 }
 

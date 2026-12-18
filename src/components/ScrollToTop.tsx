@@ -16,15 +16,18 @@ export function ScrollToTop() {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        })
+      }
       aria-label="맨 위로"
-      className="fixed bottom-6 right-6 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-[#5b5bd6] text-white shadow-lg transition-all hover:bg-[#4646da] hover:shadow-xl active:scale-95"
+      className="btn alt square scroll-top"
     >
-      <svg
-        viewBox="0 0 16 16"
-        className="h-4 w-4"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
         <path
           d="M8 12V4M4 7l4-4 4 4"
           fill="none"

@@ -1,0 +1,151 @@
+TypeScript — logos:typescript-icon
+JavaScript — logos:javascript
+Python — logos:python
+Java — logos:java
+Go — logos:go
+Rust — logos:rust
+Kotlin — logos:kotlin-icon
+Swift — logos:swift
+C# — logos:c-sharp
+PHP — logos:php
+Ruby — logos:ruby
+Dart — logos:dart
+C++ — logos:c-plusplus
+Scala — logos:scala
+Elixir — logos:elixir-icon
+React — logos:react
+Vue.js — logos:vue
+Angular — logos:angular-icon
+Svelte — logos:svelte-icon
+Next.js — logos:nextjs-icon
+Nuxt — logos:nuxt-icon
+Remix — logos:remix-icon
+Astro — logos:astro-icon
+SolidJS — logos:solidjs-icon
+Qwik — logos:qwik-icon
+Flutter — logos:flutter-icon
+React Native — logos:react
+Expo — logos:expo-icon
+Tailwind CSS — logos:tailwindcss-icon
+Sass — logos:sass
+styled-components — devicon:styledcomponents
+Emotion — skill-icons:emotion-light
+Material UI — logos:material-ui
+Ant Design — logos:ant-design
+Chakra UI — devicon:chakraui
+Framer Motion — devicon:framermotion
+Node.js — logos:nodejs-icon
+Express — devicon:express
+NestJS — logos:nestjs
+FastAPI — logos:fastapi-icon
+Django — logos:django-icon
+Flask — logos:flask
+Spring Boot — devicon:springboot
+Bun — logos:bun
+Deno — logos:deno
+Hono — logos:hono
+Gin — logos:gin
+Phoenix — logos:phoenix
+PostgreSQL — logos:postgresql
+MySQL — logos:mysql-icon
+MongoDB — logos:mongodb-icon
+Redis — logos:redis
+SQLite — logos:sqlite
+Supabase — logos:supabase-icon
+Firebase — logos:firebase-icon
+Elasticsearch — logos:elasticsearch
+Prisma — logos:prisma
+Drizzle — logos:drizzle-orm-icon (dark background added)
+TypeORM — logos:typeorm
+Docker — logos:docker-icon
+Kubernetes — logos:kubernetes
+GitHub Actions — logos:github-actions
+AWS — logos:aws
+GCP — logos:google-cloud
+Azure — logos:azure-icon
+Vercel — logos:vercel-icon
+Netlify — logos:netlify-icon
+Cloudflare — logos:cloudflare-icon
+Jest — logos:jest
+Vitest — logos:vitest
+Cypress — logos:cypress-icon
+Vite — logos:vite-icon
+webpack — logos:webpack
+Rollup — logos:rollupjs
+GraphQL — logos:graphql
+tRPC — logos:trpc
+Socket.io — logos:socket-io
+Figma — logos:figma
+Storybook — logos:storybook-icon
+claudecode — LobeHub icons
+codex — LobeHub icons
+
+Logos: https://github.com/gilbarbara/logos (CC0 1.0)
+Trademarks belong to their respective owners.
+devicon
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+skill
+MIT License
+
+Copyright (c) 2022 tandpfun
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+lobe
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

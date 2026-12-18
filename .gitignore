@@ -11,3 +11,16 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# Local credentials, seeds and database state
+.dev.vars*
+.env.*
+access.local.txt
+seed.local
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.key
+*.log

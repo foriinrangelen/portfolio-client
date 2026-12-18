@@ -21,6 +21,7 @@ export type Portfolio = {
   techs: Tech[];
   url: string;
   github?: string;
+  thumbnail?: string;
 };
 
 export const portfolios: Portfolio[] = [];

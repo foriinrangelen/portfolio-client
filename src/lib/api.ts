@@ -18,7 +18,9 @@ import { getAccessToken, setAccessToken, logout } from "./auth";
 /** API 서버 베이스 URL */
 const BASE =
   (import.meta.env.VITE_API_URL as string | undefined) ??
-  "https://portfolio-server.kyyyy8629.workers.dev";
+  (import.meta.env.DEV
+    ? "/api"
+    : "https://portfolio-server.kyyyy8629.workers.dev");
 
 /**
  * API 활성화 여부
@@ -43,6 +45,7 @@ export async function refreshAccessToken(): Promise<{
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: "POST",
+      signal: AbortSignal.timeout(7000),
       credentials: "include", // HttpOnly 쿠키를 자동으로 전송
     });
     if (!res.ok) return null;
@@ -69,7 +72,7 @@ export async function refreshAccessToken(): Promise<{
  * @param options  - fetch RequestInit 옵션
  * @param _isRetry - 재시도 여부 플래그 (무한 루프 방지용, 내부 전용)
  */
-async function request<T>(
+export async function request<T>(
   path: string,
   options?: RequestInit,
   _isRetry = false,
@@ -97,6 +100,12 @@ async function request<T>(
     }
     // Refresh Token도 만료 → 강제 로그아웃
     logout();
+    const { pathname, search, hash } = window.location;
+    const next =
+      pathname === "/"
+        ? ""
+        : "?returnTo=" + encodeURIComponent(pathname + search + hash);
+    window.location.replace("/login" + next);
     throw new Error("Session expired. Please log in again.");
   }
 
@@ -108,7 +117,7 @@ async function request<T>(
 
 /**
  * GET /portfolio
- * 전체 포트폴리오 목록 조회 (공개)
+ * 전체 포트폴리오 목록 조회 (방문자·관리자)
  */
 export async function fetchPortfolios(): Promise<Portfolio[]> {
   if (!isApiEnabled()) throw new Error("API not configured");
@@ -117,7 +126,7 @@ export async function fetchPortfolios(): Promise<Portfolio[]> {
 
 /**
  * GET /portfolio/:id
- * 포트폴리오 상세 조회 (공개)
+ * 포트폴리오 상세 조회 (방문자·관리자)
  */
 export async function fetchPortfolio(id: string): Promise<Portfolio> {
   if (!isApiEnabled()) throw new Error("API not configured");
@@ -177,6 +186,7 @@ export async function login(
   const res = await fetch(`${BASE}/auth/login`, {
     method: "POST",
     credentials: "include",
+    signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials),
   });
@@ -195,4 +205,17 @@ export async function logoutApi(): Promise<void> {
   } catch {
     // 서버 오류가 나도 클라이언트 로그아웃은 진행
   }
+}
+
+/** 방문 코드 제출만 접속으로 기록한다. 세션 복구 요청과 구분해 중복 집계를 막는다. */
+export async function visit(code: string): Promise<LoginResponseDto> {
+  const response = await fetch(BASE + "/auth/visit", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("API " + response.status);
+  return response.json();
 }

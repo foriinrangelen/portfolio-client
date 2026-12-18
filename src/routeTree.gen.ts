@@ -9,24 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PortfolioAddRouteImport } from './routes/portfolio.add'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PortfolioIdRouteImport } from './routes/portfolio.$id'
+import { Route as PortfolioAddRouteImport } from './routes/portfolio.add'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortfolioAddRoute = PortfolioAddRouteImport.update({
-  id: '/portfolio/add',
-  path: '/portfolio/add',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioIdRoute = PortfolioIdRouteImport.update({
@@ -34,15 +35,22 @@ const PortfolioIdRoute = PortfolioIdRouteImport.update({
   path: '/portfolio/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioAddRoute = PortfolioAddRouteImport.update({
+  id: '/portfolio/add',
+  path: '/portfolio/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/portfolio/$id': typeof PortfolioIdRoute
   '/portfolio/add': typeof PortfolioAddRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/portfolio/$id': typeof PortfolioIdRoute
   '/portfolio/add': typeof PortfolioAddRoute
@@ -50,20 +58,23 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
   '/portfolio/$id': typeof PortfolioIdRoute
   '/portfolio/add': typeof PortfolioAddRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/portfolio/$id' | '/portfolio/add'
+  fullPaths: '/' | '/admin' | '/login' | '/portfolio/$id' | '/portfolio/add'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/portfolio/$id' | '/portfolio/add'
-  id: '__root__' | '/' | '/login' | '/portfolio/$id' | '/portfolio/add'
+  to: '/' | '/admin' | '/login' | '/portfolio/$id' | '/portfolio/add'
+  id:
+    '__root__' | '/' | '/admin' | '/login' | '/portfolio/$id' | '/portfolio/add'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRoute
   PortfolioIdRoute: typeof PortfolioIdRoute
   PortfolioAddRoute: typeof PortfolioAddRoute
@@ -71,13 +82,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -85,11 +89,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portfolio/add': {
-      id: '/portfolio/add'
-      path: '/portfolio/add'
-      fullPath: '/portfolio/add'
-      preLoaderRoute: typeof PortfolioAddRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portfolio/$id': {
@@ -99,11 +110,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portfolio/add': {
+      id: '/portfolio/add'
+      path: '/portfolio/add'
+      fullPath: '/portfolio/add'
+      preLoaderRoute: typeof PortfolioAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   LoginRoute: LoginRoute,
   PortfolioIdRoute: PortfolioIdRoute,
   PortfolioAddRoute: PortfolioAddRoute,

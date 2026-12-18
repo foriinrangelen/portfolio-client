@@ -3,10 +3,9 @@
  *
  * Access Token in Memory + Refresh Token in HttpOnly Cookie 전략
  *
- * - Access Token : JS 모듈 변수(_token)에 보관 → XSS로 탈취 불가
+ * - Access Token : 메모리에만 보관하고 영구 저장소에는 기록하지 않는다.
  * - Refresh Token: 서버가 HttpOnly 쿠키로 설정 → JS에서 접근 불가, 브라우저가 자동 전송
- * - 새로고침 시  : 메모리 초기화 → api.ts의 request()가 401 수신 →
- *                  /auth/refresh 자동 호출 → 새 Access Token 복구
+ * - 새로고침 시 루트 라우트의 beforeLoad가 /auth/refresh로 상태를 복구한다.
  */
 
 export type Role = "admin" | "guest";

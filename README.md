@@ -1,4 +1,6 @@
-Welcome to your new TanStack Start app! 
+> [운영 인수인계 및 두 저장소 실행 방법](HANDOFF.md)
+
+Welcome to your new TanStack Start app!
 
 # Getting Started
 
@@ -125,11 +127,11 @@ const getServerTime = createServerFn({
 // Use in a component
 function MyComponent() {
   const [time, setTime] = useState('')
-  
+
   useEffect(() => {
     getServerTime().then(setTime)
   }, [])
-  
+
   return <div>Server time: {time}</div>
 }
 ```
