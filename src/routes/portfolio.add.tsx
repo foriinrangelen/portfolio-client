@@ -17,7 +17,8 @@ import {
   Globe,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { projectUrl } from "#/lib/projectUrl";
+import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, TECH_CATALOG, techIconUrl } from "#/data/techCatalog";
 import type { CatalogTech } from "#/data/techCatalog";
@@ -52,6 +53,9 @@ type SectionDraft = {
 };
 
 /* ── Helpers ─────────────────────────────────────────────── */
+function confirmDiscard() {
+  return window.confirm("저장하지 않은 변경사항이 사라집니다. 이동할까요?");
+}
 function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -61,6 +65,7 @@ function makeSection(): SectionDraft {
 
 /* ── Section Editor ──────────────────────────────────────── */
 function SectionEditor({
+  readDelta,
   section,
   index,
   total,
@@ -73,6 +78,7 @@ function SectionEditor({
   onDragStart,
   onDragEnd,
 }: {
+  readDelta: (delta: number) => void;
   section: SectionDraft;
   index: number;
   total: number;
@@ -93,6 +99,9 @@ function SectionEditor({
   function handleFile(file: File) {
     if (!file.type.startsWith("image/")) return;
     const reader = new FileReader();
+    readDelta(1);
+    reader.onloadend = () => readDelta(-1);
+    reader.onerror = () => window.alert("이미지를 읽지 못했습니다.");
     reader.onload = (e) =>
       onChange({ image: e.target?.result as string, fileName: file.name });
     reader.readAsDataURL(file);
@@ -501,6 +510,27 @@ function PortfolioEditor() {
     setFormReady(true);
   }, [editTarget, formReady]);
 
+  const [filesPending, setFilesPending] = useState(0);
+  const [checkLinks, setCheckLinks] = useState(false);
+  const site = projectUrl(url);
+  const repo = projectUrl(github);
+  const draft = useMemo(() => ({
+    title, description, url, github, thumbnail, selectedTechs, sections,
+  }), [title, description, url, github, thumbnail, selectedTechs, sections]);
+  const [initial, setInitial] = useState<typeof draft | null>(null);
+  useEffect(() => {
+    if (formReady && !initial) setInitial(draft);
+  }, [formReady, initial, draft]);
+  const dirty = reading || filesPending > 0 || !!initial && (
+    title !== initial.title || description !== initial.description ||
+    url !== initial.url || github !== initial.github || thumbnail !== initial.thumbnail ||
+    JSON.stringify(selectedTechs) !== JSON.stringify(initial.selectedTechs) ||
+    sections.length !== initial.sections.length || sections.some((s, i) => {
+      const old = initial.sections[i];
+      return old.id !== s.id || old.title !== s.title || old.body !== s.body || old.image !== s.image;
+    })
+  );
+
   const sectionIdsKey = sections.map((s) => s.id).join(",");
   useEffect(() => {
     // 화면에 들어온 섹션 ID를 현재 순서와 대조해 미니맵 위치를 갱신한다.
@@ -635,24 +665,24 @@ function PortfolioEditor() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const cleanSections = sections
-        .filter((s) => s.title || s.body || s.image)
+        .filter((s) => s.title.trim() || s.body.trim() || s.image)
         .map(({ id: sid, title: stitle, body, image }) => ({
           id: sid,
           title: stitle,
           body,
           image: image ?? undefined,
         }));
-      const combinedBody = sections.map((s) => s.body).join("\n\n");
+      const combinedBody = cleanSections.map((s) => s.body).join("\n\n");
       const portfolio = {
         title: title.trim(),
         description: description.trim(),
-        detail: description.trim(),
+        detail: "",
         body: combinedBody,
         sections: cleanSections.length ? cleanSections : undefined,
         techs: selectedTechs,
-        url: url.trim(),
+        url: site!,
         thumbnail: thumbnail || undefined,
-        github: github.trim() || undefined,
+        github: repo || undefined,
       };
       if (isEditMode && editTarget) {
         await updatePortfolio({ ...portfolio, id: editTarget.id });
@@ -668,12 +698,30 @@ function PortfolioEditor() {
       queryClient.invalidateQueries({
         queryKey: portfolioKeys.detail(savedId),
       });
-      navigate({ to: "/portfolio/$id", params: { id: savedId } });
+      return navigate({ to: "/portfolio/$id", params: { id: savedId }, ignoreBlocker: true });
     },
   });
 
+  const saving = saveMutation.isPending;
+  useEffect(() => {
+    function beforeLogout(event: Event) {
+      if (saving || (dirty && !confirmDiscard())) event.preventDefault();
+    }
+    window.addEventListener("before-logout", beforeLogout);
+    return () => window.removeEventListener("before-logout", beforeLogout);
+  }, [saving, dirty]);
+  useBlocker({
+    enableBeforeUnload: dirty || saving,
+    shouldBlockFn: () => saving || (dirty && !confirmDiscard()),
+  });
+  const cannotSave = reading || filesPending > 0 || !title.trim() || saveMutation.isPending;
   function handleSave() {
-    if (!title.trim()) return;
+    if (cannotSave) return;
+    setCheckLinks(true);
+    if (site === null || repo === null) {
+      requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.editor input[aria-invalid="true"]')?.focus());
+      return;
+    }
     saveMutation.mutate();
   }
 
@@ -701,7 +749,7 @@ function PortfolioEditor() {
         <h1>{isEditMode ? "포트폴리오 수정" : "포트폴리오 추가"}</h1>
         <Button
           onClick={handleSave}
-          disabled={reading || !title.trim()}
+          disabled={cannotSave}
           busy={saveMutation.isPending}
         >
           {saveMutation.isPending
@@ -712,7 +760,7 @@ function PortfolioEditor() {
         </Button>
       </TopBar>
       {saveError && <div className="wrap save-alert">{saveError}</div>}
-      <main className="wrap">
+      <main className="wrap" inert={saveMutation.isPending}>
         <div className="editor-layout">
           <div className="stack editor-settings">
             {/* ── 기본 정보 ── */}
@@ -735,6 +783,7 @@ function PortfolioEditor() {
                 label="사이트 URL"
                 type="url"
                 icon={<Globe className="icon" aria-hidden />}
+                error={checkLinks && site === null ? "올바른 사이트 주소를 입력해 주세요." : undefined}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="사이트 URL (https://...)"
@@ -743,6 +792,7 @@ function PortfolioEditor() {
                 label="GitHub 저장소 URL"
                 type="url"
                 icon={<Github className="icon" aria-hidden />}
+                error={checkLinks && repo === null ? "올바른 저장소 주소를 입력해 주세요." : undefined}
                 value={github}
                 onChange={(e) => setGithub(e.target.value)}
                 placeholder="GitHub 저장소 URL (https://github.com/...)"
@@ -933,6 +983,7 @@ function PortfolioEditor() {
                       className={`mx-6 rounded-full transition-all duration-200 ease-out ${showBefore ? "mb-3 h-[3px] bg-[var(--primary)]" : "h-0"}`}
                     />
                     <SectionEditor
+                      readDelta={(delta) => setFilesPending(n => n + delta)}
                       section={section}
                       index={i}
                       total={sections.length}
@@ -1001,7 +1052,7 @@ function PortfolioEditor() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={reading || !title.trim() || saveMutation.isPending}
+            disabled={cannotSave}
             className="btn alt"
           >
             {saveMutation.isPending ? "저장 중..." : "저장하기"}

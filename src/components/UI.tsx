@@ -1,6 +1,11 @@
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    fromPortfolioList?: boolean;
+  }
+}
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 
 type ButtonProps = ComponentPropsWithoutRef<"button"> & {
   variant?: "alt" | "danger" | "light";
@@ -59,9 +64,17 @@ export function Field({
   );
 }
 /** 상세와 편집기에서 같은 목록 복귀 동작과 모양을 사용한다. */
-export function BackToList() {
+export function BackToList({ page }: { page?: number }) {
+  const router = useRouter();
   return (
-    <Link to="/" className="back-list">
+    <Link to="/" search={{ page }} className="back-list"
+      onClick={(e) => {
+        if (router.state.location.state.fromPortfolioList && e.button === 0 &&
+            !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          router.history.back();
+        }
+      }}>
       <ArrowLeft size={17} aria-hidden />
       목록으로
     </Link>

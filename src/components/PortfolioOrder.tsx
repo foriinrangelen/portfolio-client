@@ -4,11 +4,11 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { request } from "#/lib/api";
 import { portfolioKeys } from "#/lib/portfolioStore";
-import type { Portfolio } from "#/data/portfolios";
+import type { PortfolioSummary } from "#/data/portfolios";
 import { reorderHandle } from "./reorderHandle";
 import { Thumbnail } from "./Thumbnail";
 
-type Props = { items: Portfolio[]; page: number; goTo: (page: number) => void };
+type Props = { items: PortfolioSummary[]; page: number; goTo: (page: number) => void };
 const pageSize = 10;
 /** 드래그와 키보드 이동 모두 전체 목록 인덱스를 사용한다. 10번째에서 11번째 이동도 같은 방식으로 저장한다. */
 export function PortfolioOrder({ items, page, goTo }: Props) {
@@ -16,7 +16,7 @@ export function PortfolioOrder({ items, page, goTo }: Props) {
   const [drag, setDrag] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
   const reorder = useMutation({
-    mutationFn: async ({ next }: { next: Portfolio[]; dest: number }) =>
+    mutationFn: async ({ next }: { next: PortfolioSummary[]; dest: number }) =>
       request("/admin/order", {
         method: "PUT",
         body: JSON.stringify({ ids: next.map((p) => p.id) }),

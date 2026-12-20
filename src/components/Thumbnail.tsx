@@ -1,11 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
+import { request } from "#/lib/api";
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
-import type { Portfolio } from "#/data/portfolios";
+import type { PortfolioSummary } from "#/data/portfolios";
 import { Button } from "./UI";
 
-export function Thumbnail({ item }: { item: Portfolio }) {
+export function Thumbnail({ item }: { item: PortfolioSummary }) {
   // 등록한 썸네일, 첫 섹션 이미지, 제목을 담은 기본 화면 순으로 표시한다.
-  const src = item.thumbnail || item.sections?.find((s) => s.image)?.image;
+  const image = useQuery({
+    queryKey: ["portfolios", item.id, "thumbnail"],
+    enabled: !!item.hasThumbnail,
+    queryFn: () => request<{ src: string | null }>(`/portfolio/${encodeURIComponent(item.id)}/thumbnail`),
+    staleTime: 300_000,
+    retry: false,
+  });
+  const src = (item.hasThumbnail && image.data?.src) || item.thumbnail || item.sections?.find((s) => s.image)?.image;
   const [failed, setFailed] = useState("");
   return (
     <div className="thumb" aria-hidden="true">

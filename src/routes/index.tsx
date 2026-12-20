@@ -112,6 +112,8 @@ function PortfolioListPage() {
                     className="project card"
                     to="/portfolio/$id"
                     params={{ id: item.id }}
+                    search={{ page: page > 1 ? page : undefined }}
+                    state={{ fromPortfolioList: true }}
                   >
                     <Thumbnail item={item} />
                     <h2>{item.title}</h2>

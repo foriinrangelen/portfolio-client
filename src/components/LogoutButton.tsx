@@ -14,11 +14,12 @@ export function LogoutButton() {
   const [busy, setBusy] = useState(false);
   if (path === "/login") return null;
   async function exit() {
+    if (!window.dispatchEvent(new Event("before-logout", { cancelable: true }))) return;
     setBusy(true);
     try {
       await logoutApi();
       logout();
-      await navigate({ to: "/login", replace: true });
+      await navigate({ to: "/login", replace: true, ignoreBlocker: true });
       client.clear();
     } finally {
       setBusy(false);

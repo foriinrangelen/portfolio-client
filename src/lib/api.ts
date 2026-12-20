@@ -11,7 +11,7 @@
  *     - 실패(refresh 토큰 만료) → 로그아웃 처리
  *  3. 재시도 후 또 401 → 로그아웃 (무한 루프 방지)
  */
-import type { Portfolio } from "#/data/portfolios";
+import type { Portfolio, PortfolioSummary } from "#/data/portfolios";
 import type { LoginRequestDto, LoginResponseDto } from "#/types/auth.dto";
 import { getAccessToken, setAccessToken, logout } from "./auth";
 
@@ -119,9 +119,9 @@ export async function request<T>(
  * GET /portfolio
  * 전체 포트폴리오 목록 조회 (방문자·관리자)
  */
-export async function fetchPortfolios(): Promise<Portfolio[]> {
+export async function fetchPortfolios(): Promise<PortfolioSummary[]> {
   if (!isApiEnabled()) throw new Error("API not configured");
-  return request<Portfolio[]>("/portfolio");
+  return request<PortfolioSummary[]>("/portfolio");
 }
 
 /**

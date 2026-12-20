@@ -1,4 +1,4 @@
-import type { Portfolio } from "#/data/portfolios";
+import type { Portfolio, PortfolioSummary } from "#/data/portfolios";
 import {
   isApiEnabled,
   fetchPortfolios as apiFetch,
@@ -35,7 +35,7 @@ function setLocalPortfolios(list: Portfolio[]): void {
 
 /* ── Query Functions ─────────────────────────────────────── */
 
-export async function fetchAllPortfolios(): Promise<Portfolio[]> {
+export async function fetchAllPortfolios(): Promise<PortfolioSummary[]> {
   if (isApiEnabled()) return apiFetch();
   return getLocalPortfolios();
 }

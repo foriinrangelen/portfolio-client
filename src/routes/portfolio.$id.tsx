@@ -1,3 +1,5 @@
+import { readPage } from "#/components/Pagination";
+import { projectUrl } from "#/lib/projectUrl";
 import { useRef } from "react";
 import { ArrowUpRight, Pencil, Trash2 } from "lucide-react";
 import { BackToList, Button, StateCard, TopBar } from "#/components/UI";
@@ -17,6 +19,7 @@ import type { Tech, Section } from "#/data/portfolios";
 
 export const Route = createFileRoute("/portfolio/$id")({
   component: PortfolioDetailPage,
+  validateSearch: (search): { page?: number } => ({ page: readPage(search.page) }),
 });
 
 /* ── Tech tile (square) ──────────────────────────────────── */
@@ -56,6 +59,7 @@ function SectionBlock({ section }: { section: Section }) {
 }
 /* ── Page ────────────────────────────────────────────────── */
 function PortfolioDetailPage() {
+  const { page } = Route.useSearch();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -72,6 +76,8 @@ function PortfolioDetailPage() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const site = projectUrl(portfolio?.url);
+  const repo = projectUrl(portfolio?.github);
   const isEditable = isAdmin && (isApiEnabled() || !!portfolio);
 
   const deleteMutation = useMutation({
@@ -105,7 +111,7 @@ function PortfolioDetailPage() {
       <main className="portfolio-detail">
         <header>
           <div className="actions">
-            <BackToList />
+            <BackToList page={page} />
             {isEditable && (
               <>
                 <Link
@@ -134,12 +140,12 @@ function PortfolioDetailPage() {
           <div className="hero">
             <div className="project-heading">
               <h1>{portfolio.title}</h1>
-              {(portfolio.url || portfolio.github) && (
+              {(site || repo) && (
                 <div className="project-links">
-                  {portfolio.url && (
+                  {site && (
                     <a
                       className="btn project-link"
-                      href={portfolio.url}
+                      href={site}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="사이트 방문"
@@ -148,10 +154,10 @@ function PortfolioDetailPage() {
                       <ArrowUpRight size={24} strokeWidth={2.3} aria-hidden />
                     </a>
                   )}
-                  {portfolio.github && (
+                  {repo && (
                     <a
                       className="btn project-link github-link"
-                      href={portfolio.github}
+                      href={repo}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="GitHub 저장소 이동"
@@ -193,7 +199,7 @@ function PortfolioDetailPage() {
               portfolio.sections.map((section) => (
                 <SectionBlock key={section.id} section={section} />
               ))
-            ) : (
+            ) : (portfolio.body || portfolio.detail)?.trim() && (
               <div className="card panel-body">
                 <MarkdownRenderer
                   content={portfolio.body || portfolio.detail}

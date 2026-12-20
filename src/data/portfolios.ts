@@ -24,4 +24,6 @@ export type Portfolio = {
   thumbnail?: string;
 };
 
+export type PortfolioSummary = Pick<Portfolio, "id" | "title" | "description" | "techs" | "thumbnail" | "sections"> & { hasThumbnail?: boolean };
+
 export const portfolios: Portfolio[] = [];
